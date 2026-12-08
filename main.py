@@ -33,6 +33,12 @@ def main() -> None:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write(text)
+    # Read it back and refuse to leave a file that is not the line above:
+    # a stale or truncated entry.txt must fail loudly here, not at the gate.
+    with open(path, "r", encoding="utf-8", newline="") as handle:
+        written = handle.read()
+    if written != text:
+        raise SystemExit("entry.txt does not match the line")
 
 
 if __name__ == "__main__":
